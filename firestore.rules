@@ -1,0 +1,68 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.token.email == 'manobkalyansanstha@gmail.com';
+    }
+
+    function validPublicSubmission() {
+      return request.resource.data.keys().hasAll(['id', 'createdAt'])
+        && request.resource.data.id is string
+        && request.resource.data.createdAt is string
+        && request.resource.data.size() <= 30;
+    }
+
+    // Public-facing content: everyone may read; only the admin may publish/edit.
+    match /notices/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /activities/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /gallery/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /publicMembers/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /publicBlood/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+    match /settings/{docId} {
+      allow read: if docId == 'payment';
+      allow write: if isAdmin();
+    }
+
+    // Private submissions and financial records: never publicly readable.
+    match /members/{docId} {
+      allow create: if validPublicSubmission()
+        && request.resource.data.status == 'অপেক্ষমাণ';
+      allow read, update, delete: if isAdmin();
+    }
+    match /donations/{docId} {
+      allow create: if validPublicSubmission();
+      allow read, update, delete: if isAdmin();
+    }
+    match /blood/{docId} {
+      allow create: if validPublicSubmission();
+      allow read, update, delete: if isAdmin();
+    }
+    match /volunteers/{docId} {
+      allow create: if validPublicSubmission();
+      allow read, update, delete: if isAdmin();
+    }
+    match /expenses/{docId} {
+      allow read, write: if isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
