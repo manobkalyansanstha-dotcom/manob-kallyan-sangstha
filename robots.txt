@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://manobkalyansanstha-dotcom.github.io/manob-kallyan-sangstha/sitemap.xml
